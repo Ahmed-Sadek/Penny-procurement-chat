@@ -20,22 +20,10 @@ class MongoWrapper:
         projection: dict | None = None,
         limit: int = 0,
     ) -> list[dict]:
-        """Run a find query and return matching documents.
-
-        Args:
-            query_dict: MongoDB filter document.
-            projection: Optional fields to include/exclude.
-            limit: Max documents to return (0 = no limit).
-        """
         cursor = self.collection.find(query_dict, projection)
         if limit:
             cursor = cursor.limit(limit)
         return list(cursor)
 
     def run_aggregation(self, pipeline: list[dict]) -> list[dict]:
-        """Run an aggregation pipeline and return the results.
-
-        Args:
-            pipeline: List of aggregation stage documents.
-        """
         return list(self.collection.aggregate(pipeline))

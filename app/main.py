@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.schemas import ChatRequest, ChatResponse, HealthResponse
+from app.agent import handle_message
 
 app = FastAPI(title="AI Procurement Assistant")
 
@@ -11,6 +12,5 @@ async def health():
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
-    # Placeholder: echo the message until the agent is wired up
-    reply = f"[echo] {request.message}"
-    return ChatResponse(reply=reply)
+    return ChatResponse(reply="reply")
+# reply = handle_message(request.message)

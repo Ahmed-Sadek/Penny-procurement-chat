@@ -2,11 +2,61 @@
 import csv
 import os
 import sys
+from datetime import datetime
 
 # Add the backend directory to the sys.path so we can import from app
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app.db import get_database
+
+DATE_FIELDS = ["Creation Date", "Purchase Date"]
+AMOUNT_FIELDS = ["Unit Price", "Total Price"]
+NUMERIC_FIELDS = ["Quantity"]
+
+
+def parse_date(value: str):
+    """Convert MM/DD/YYYY string to datetime, or None if empty/invalid."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%m/%d/%Y")
+    except ValueError:
+        return None
+
+
+def parse_amount(value: str):
+    """Convert '$1,234.56' to float 1234.56, or None if empty/invalid."""
+    if not value:
+        return None
+    try:
+        return float(value.replace("$", "").replace(",", ""))
+    except ValueError:
+        return None
+
+
+def parse_number(value: str):
+    """Convert numeric string to float, or None if empty/invalid."""
+    if not value:
+        return None
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def convert_row(row: dict) -> dict:
+    """Apply type conversions to a cleaned CSV row."""
+    for field in DATE_FIELDS:
+        if field in row:
+            row[field] = parse_date(row[field])
+    for field in AMOUNT_FIELDS:
+        if field in row:
+            row[field] = parse_amount(row[field])
+    for field in NUMERIC_FIELDS:
+        if field in row:
+            row[field] = parse_number(row[field])
+    return row
+
 
 def load_data():
     db = get_database()
@@ -27,6 +77,8 @@ def load_data():
             for row in csv_reader:
                 # Basic data cleaning: strip whitespace from keys and values
                 clean_row = {k.strip(): v.strip() for k, v in row.items() if k}
+                # Convert types
+                clean_row = convert_row(clean_row)
                 documents.append(clean_row)
     except Exception as e:
         print(f"Error reading CSV file: {e}")
