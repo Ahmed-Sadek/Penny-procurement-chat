@@ -101,6 +101,16 @@ def load_data():
             collection.delete_many({})
             result = collection.insert_many(documents)
             print(f"Successfully inserted {len(result.inserted_ids)} records.")
+
+            # Create indexes on commonly queried fields
+            collection.create_index("Fiscal Year")
+            collection.create_index("Department Name")
+            collection.create_index("Supplier Name")
+            collection.create_index("Acquisition Type")
+            collection.create_index("Quarter")
+            collection.create_index("Creation Date")
+            collection.create_index("Total Price")
+            print("Created indexes on key fields.")
         except Exception as e:
             print(f"Error inserting data into MongoDB: {e}")
     else:
