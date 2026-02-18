@@ -44,6 +44,14 @@ def parse_number(value: str):
         return None
 
 
+def derive_quarter(dt):
+    """Compute fiscal quarter string like '2013-Q3' from a datetime."""
+    if dt is None:
+        return None
+    q = (dt.month - 1) // 3 + 1
+    return f"{dt.year}-Q{q}"
+
+
 def convert_row(row: dict) -> dict:
     """Apply type conversions to a cleaned CSV row."""
     for field in DATE_FIELDS:
@@ -55,6 +63,8 @@ def convert_row(row: dict) -> dict:
     for field in NUMERIC_FIELDS:
         if field in row:
             row[field] = parse_number(row[field])
+    # Derive Quarter from Creation Date
+    row["Quarter"] = derive_quarter(row.get("Creation Date"))
     return row
 
 
